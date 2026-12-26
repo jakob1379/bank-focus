@@ -140,9 +140,6 @@ test.describe('Nykredit Extension', () => {
           tabs: {
             query: () => Promise.resolve([{ id: 1 }]),
             sendMessage: () => Promise.resolve()
-          },
-          action: {
-            setIcon: () => Promise.resolve()
           }
         };
         window.chrome = window.browser;
@@ -233,9 +230,6 @@ test.describe('Nykredit Extension', () => {
           tabs: {
             query: () => Promise.resolve([{ id: 1 }]),
             sendMessage: () => Promise.resolve()
-          },
-          action: {
-            setIcon: () => Promise.resolve()
           }
         };
         window.chrome = window.browser;
