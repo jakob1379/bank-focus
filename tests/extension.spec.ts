@@ -273,6 +273,50 @@ test.describe('Nykredit Extension', () => {
         )
         .toBe('none');
     });
+
+    test('keeps a row visible when the filter changes during its fade-out', async ({ page }) => {
+      const contentScriptPath = path.join(__dirname, '..', 'src', 'content.js');
+      const contentScript = fs.readFileSync(contentScriptPath, 'utf-8');
+
+      await page.setContent(`
+        <div class="PostingTable">
+          <div class="PostingTable-tr" data-test-row="ticked"><input type="checkbox" checked></div>
+          <div class="PostingTable-tr" data-test-row="unticked"><input type="checkbox"></div>
+        </div>
+      `);
+
+      await page.evaluate(() => {
+        window.browser = {
+          storage: {
+            local: {
+              get: () => Promise.resolve({ filterMode: 'all' }),
+              set: () => Promise.resolve()
+            }
+          },
+          runtime: {
+            onMessage: {
+              addListener: (fn) => {
+                window.__messageListener = fn;
+              }
+            }
+          },
+          action: { setIcon: () => Promise.resolve() }
+        };
+      });
+
+      await page.addScriptTag({ content: contentScript });
+
+      await page.evaluate(async () => {
+        window.__messageListener({ action: 'setFilterMode', mode: 'unchecked-only' });
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        window.__messageListener({ action: 'setFilterMode', mode: 'checked-only' });
+      });
+
+      await page.waitForTimeout(800);
+
+      await expect(page.locator('[data-test-row="unticked"]')).toBeHidden();
+      await expect(page.locator('[data-test-row="ticked"]')).toBeVisible();
+    });
     
     test('hides checked rows when enabled', async ({ page }) => {
       // Load the page with content script injected after DOM is ready
