@@ -175,31 +175,6 @@ function setFilterMode(mode) {
       showRow(row);
     }
   });
-  
-  // Update icon
-  updateIcon();
-}
-
-/**
- * Update extension icon based on current mode
- */
-function updateIcon() {
-  let iconSet;
-  if (currentMode === 'unchecked-only') {
-    iconSet = 'active';
-  } else if (currentMode === 'checked-only') {
-    iconSet = 'reverse';
-  } else {
-    iconSet = 'inactive';
-  }
-  
-  const iconPath = {
-    '16': `icons/${iconSet}/icon16.svg`,
-    '48': `icons/${iconSet}/icon48.svg`,
-    '128': `icons/${iconSet}/icon128.svg`
-  };
-  
-  browserAPI.action.setIcon({ path: iconPath });
 }
 
 /**
@@ -232,8 +207,6 @@ async function migrateFromLegacy() {
       enable();
     }
   }
-
-  updateIcon();
 })();
 
 // Message handling
