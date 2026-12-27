@@ -65,12 +65,7 @@ function hideRow(row) {
   row.classList.remove('nykrit-fade-in');
   row.classList.add('nykrit-fade-out');
   
-  const onTransitionEnd = () => {
-    row.classList.add('nykrit-hidden');
-    row.classList.remove('nykrit-fade-out');
-    row.removeEventListener('transitionend', onTransitionEnd);
-  };
-  row.addEventListener('transitionend', onTransitionEnd);
+  setTimeout(() => row.classList.replace('nykrit-fade-out', 'nykrit-hidden'), 400);
 }
 
 /**
