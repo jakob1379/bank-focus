@@ -2,40 +2,25 @@
 
 Headed browser extension tests for both Chrome and Firefox using Nix-managed Playwright.
 
-## Setup
+## Running Tests
 
 From the project root:
 
 ```bash
-# Using nix (recommended)
-nix run .#playwright-test
-
-# Or manually
-cd tests
-playwright test
+nix run .#run-tests                                     # both browsers
+nix run .#run-tests -- --project=chromium               # one browser
+nix run .#run-tests -- extension.spec.ts -g "fade-out"  # one test, by name
+nix run .#run-tests -- --timeout=0                      # no time limit, for debugging
 ```
 
-## Running Tests
+Set `HEADLESS=true` to run without browser windows, as CI does.
 
-### Run all tests (both browsers)
-```bash
-playwright test
-```
+The runner tests the folder you start it in, not the flake it comes from. To test
+an unpacked copy of the project, go to that copy and run
+`nix run <path to a clone>#run-tests`.
 
-### Run Chrome only
-```bash
-playwright test --project=chrome
-```
-
-### Run Firefox only
-```bash
-playwright test --project=firefox
-```
-
-### Debug mode (headed with slow motion)
-```bash
-playwright test --headed --timeout=0
-```
+In CI, `Post Setup Nix cache` can keep a job busy for minutes after its tests have
+passed. Look at the `Run tests` step before you go looking for a hanging test.
 
 ## Test Structure
 
