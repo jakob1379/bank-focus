@@ -6,7 +6,7 @@ on:
       - 'v*.*.*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -19,13 +19,13 @@ jobs:
     
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
       - name: Setup Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@main
+        uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
 
       - name: Run tests
         run: nix run .#run-tests -- --project=${{ matrix.project }}
@@ -36,24 +36,21 @@ jobs:
     name: Build, Release, and Publish
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
-      FIREFOX_ISSUER: ${{ secrets.FIREFOX_ISSUER }}
-      FIREFOX_SECRET: ${{ secrets.FIREFOX_SECRET }}
-      CHROME_CLIENT_ID: ${{ secrets.CHROME_CLIENT_ID }}
-      CHROME_CLIENT_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
-      CHROME_REFRESH_TOKEN: ${{ secrets.CHROME_REFRESH_TOKEN }}
-      CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
-      CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+      HAS_FIREFOX_SECRETS: ${{ secrets.FIREFOX_ISSUER != '' && secrets.FIREFOX_SECRET != '' }}
+      HAS_CHROME_SECRETS: ${{ secrets.CHROME_CLIENT_ID != '' && secrets.CHROME_CLIENT_SECRET != '' && secrets.CHROME_REFRESH_TOKEN != '' && secrets.CHROME_EXTENSION_ID != '' && secrets.CHROME_PUBLISHER_ID != '' }}
     
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
       - name: Setup Nix cache
-        uses: DeterminateSystems/magic-nix-cache-action@main
+        uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
 
       - name: Validate tag and manifest versions
         env:
@@ -109,7 +106,7 @@ jobs:
           mv source.zip "nykredit-extension-${VERSION}-source.zip"
 
       - name: Create Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           name: Release ${{ github.ref_name }}
           files: |
@@ -121,32 +118,32 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to Firefox Add-ons
-        if: ${{ env.FIREFOX_ISSUER != '' && env.FIREFOX_SECRET != '' }}
-        uses: wdzeng/firefox-addon@v1
+        if: ${{ env.HAS_FIREFOX_SECRETS == 'true' }}
+        uses: wdzeng/firefox-addon@3184ee491b500e080885e046051366a4228c6e5d # v1.2.1
         with:
           addon-guid: fokusfornykredit@jgalabs.dk
           xpi-path: nykredit-extension-*-firefox.xpi
           source-file-path: nykredit-extension-*-source.zip
-          jwt-issuer: ${{ env.FIREFOX_ISSUER }}
-          jwt-secret: ${{ env.FIREFOX_SECRET }}
+          jwt-issuer: ${{ secrets.FIREFOX_ISSUER }}
+          jwt-secret: ${{ secrets.FIREFOX_SECRET }}
 
       - name: Skip Firefox publish (missing secrets)
-        if: ${{ env.FIREFOX_ISSUER == '' || env.FIREFOX_SECRET == '' }}
+        if: ${{ env.HAS_FIREFOX_SECRETS != 'true' }}
         run: |
           echo "Firefox publish skipped: set FIREFOX_ISSUER and FIREFOX_SECRET repository secrets."
 
       - name: Publish to Chrome Web Store
-        if: ${{ env.CHROME_CLIENT_ID != '' && env.CHROME_CLIENT_SECRET != '' && env.CHROME_REFRESH_TOKEN != '' && env.CHROME_EXTENSION_ID != '' && env.CHROME_PUBLISHER_ID != '' }}
-        uses: wdzeng/chrome-extension@v2
+        if: ${{ env.HAS_CHROME_SECRETS == 'true' }}
+        uses: wdzeng/chrome-extension@37f4f9cdc664959bafef36b1f4da03dec5141620 # v2.0.0
         with:
-          extension-id: ${{ env.CHROME_EXTENSION_ID }}
+          extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
           zip-path: nykredit-extension-*-chrome.zip
-          publisher-id: ${{ env.CHROME_PUBLISHER_ID }}
-          client-id: ${{ env.CHROME_CLIENT_ID }}
-          client-secret: ${{ env.CHROME_CLIENT_SECRET }}
-          refresh-token: ${{ env.CHROME_REFRESH_TOKEN }}
+          publisher-id: ${{ secrets.CHROME_PUBLISHER_ID }}
+          client-id: ${{ secrets.CHROME_CLIENT_ID }}
+          client-secret: ${{ secrets.CHROME_CLIENT_SECRET }}
+          refresh-token: ${{ secrets.CHROME_REFRESH_TOKEN }}
 
       - name: Skip Chrome publish (missing secrets)
-        if: ${{ env.CHROME_CLIENT_ID == '' || env.CHROME_CLIENT_SECRET == '' || env.CHROME_REFRESH_TOKEN == '' || env.CHROME_EXTENSION_ID == '' || env.CHROME_PUBLISHER_ID == '' }}
+        if: ${{ env.HAS_CHROME_SECRETS != 'true' }}
         run: |
           echo "Chrome publish skipped: set CHROME_CLIENT_ID, CHROME_CLIENT_SECRET, CHROME_REFRESH_TOKEN, CHROME_EXTENSION_ID, and CHROME_PUBLISHER_ID secrets."
