@@ -4,6 +4,21 @@ import fs from 'fs';
 
 test.describe('Nykredit Extension', () => {
   
+  test('Chrome manifest icons are PNG files of the listed size', () => {
+    const chromeDir = path.join(__dirname, '..', 'chrome');
+    const manifest = JSON.parse(fs.readFileSync(path.join(chromeDir, 'manifest.json'), 'utf-8'));
+
+    for (const icons of [manifest.icons, manifest.action.default_icon]) {
+      expect(Object.keys(icons)).toEqual(['16', '48', '128']);
+
+      for (const [size, file] of Object.entries<string>(icons)) {
+        const png = fs.readFileSync(path.join(chromeDir, file));
+        expect(png.toString('hex', 0, 8), file).toBe('89504e470d0a1a0a');
+        expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([Number(size), Number(size)]);
+      }
+    }
+  });
+
   test.describe('Popup UI', () => {
     
     test('popup opens and displays filter controls', async ({ openPopup }) => {

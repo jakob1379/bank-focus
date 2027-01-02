@@ -14,14 +14,14 @@
     "default_popup": "popup.html",
     "default_title": "Skjul afstemte posteringer",
     "default_icon": {
-      "16": "icons/inactive/icon16.svg",
-      "48": "icons/inactive/icon48.svg",
-      "128": "icons/inactive/icon128.svg"
+      "16": "icons/inactive/icon16.png",
+      "48": "icons/inactive/icon48.png",
+      "128": "icons/inactive/icon128.png"
     }
   },
   "icons": {
-    "16": "icons/inactive/icon16.svg",
-    "48": "icons/inactive/icon48.svg",
-    "128": "icons/inactive/icon128.svg"
+    "16": "icons/inactive/icon16.png",
+    "48": "icons/inactive/icon48.png",
+    "128": "icons/inactive/icon128.png"
   }
 }
